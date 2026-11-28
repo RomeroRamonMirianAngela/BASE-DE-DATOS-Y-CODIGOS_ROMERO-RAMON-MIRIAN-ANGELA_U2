@@ -11,15 +11,15 @@
 | Unidad de observación | Banco-mes (un registro por banco y por último día de cada mes) |
 | Periodo | Enero de 2017 a diciembre de 2025 |
 | Filas | 1 718 |
-| Columnas | 25: columnas 1 a 13 con los valores originales de la SBS y el BCRP, y columnas 14 a 25 calculadas por `03_limpieza_datos.py` para los modelos |
+| Columnas | 25: columnas 1 a 13 de base (identificadores, datos de las fuentes e indicadores construidos); columnas 14 a 25 derivadas para los modelos |
 | Bancos | 19 (ALFIN, BANBIF, BANCOM, BANK_OF_CHINA, BBVA, BCI, BCP, CENCOSUD, CITIBANK, COMPARTAMOS, FALABELLA, GNB, ICBC, INTERBANK, MIBANCO, PICHINCHA, RIPLEY, SANTANDER, SCOTIABANK) |
 | Llave única | `banco_id` + `fecha` |
-| Valores faltantes | Celda vacía. No se imputa ningún dato |
+| Valores faltantes | Las celdas vacías permanecen como faltantes; el guion SBS se interpreta como cero solo bajo una regla documentada. No hay imputación estadística general. |
 | SHA-256 | `7b3c188a51051d43782c146589e61611fdc773f4be9b9302849eea824800513b` |
 
 Los porcentajes están en puntos: `3.12` significa 3.12 %, no 0.0312. Los montos están en miles de soles.
 
-## 2. Columnas originales (1 a 13)
+## 2. Columnas base (1 a 13): identificadores, datos obtenidos e indicadores construidos
 
 | N.º | Variable | Definición | Unidad | Frecuencia | Fuente exacta | URL o endpoint | Obs. no vacías | Rango |
 |---:|---|---|---|---|---|---|---:|---|
@@ -37,24 +37,24 @@ Los porcentajes están en puntos: `3.12` significa 3.12 %, no 0.0312. Los montos
 | 12 | `tipmn_bcrp` | Tasa de interés pasiva promedio en moneda nacional (TIPMN). Es la misma para todos los bancos en un mes | % anual | Mensual | BCRPData, serie PN07816NM | `https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07816NM/csv/2017-1/2025-12/esp` | 1 718 | 0.763 a 3.963 |
 | 13 | `tipmex_bcrp` | Tasa de interés pasiva promedio en moneda extranjera (TIPMEX). Es la misma para todos los bancos en un mes | % anual | Mensual | BCRPData, serie PN07836NM | `https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07836NM/csv/2017-1/2025-12/esp` | 1 718 | 0.200 a 2.003 |
 
-## 3. Columnas calculadas para los modelos (14 a 25)
+## 3. Variables derivadas adicionales para los modelos (14 a 25)
 
 Todas se calculan en `03_limpieza_datos.py` con los valores originales de la misma fila o con la serie completa del BCRP. El script 04 las usa tal cual.
 
 | N.º | Variable | Fórmula | Unidad | Frecuencia | Calculada a partir de | Uso en el artículo | Obs. no vacías | Rango |
 |---:|---|---|---|---|---|---|---:|---|
 | 14 | `fondeo_total` | `depositos + adeudados + deuda_subordinada` | Miles de S/ | Mensual | Columnas 7, 8 y 9 (SBS) | Denominador de las participaciones | 1 718 | 198 474 a 159 893 760 |
-| 15 | `part_depositos` | `100 × depositos / fondeo_total` | % | Mensual | Columnas 7 y 14 | Tabla 4, Tabla 5, Figura 1 | 1 718 | 49.585 a 100 |
-| 16 | `part_adeudados` | `100 × adeudados / fondeo_total` | % | Mensual | Columnas 8 y 14 | Tabla 5, Figura 1, robustez (Tabla 10) | 1 718 | 0 a 30.632 |
-| 17 | `part_subordinada` | `100 × deuda_subordinada / fondeo_total` | % | Mensual | Columnas 9 y 14 | Modelo de ROE (Tabla 8), robustez | 1 718 | 0 a 20.528 |
-| 18 | `capitalizacion` | `100 × patrimonio_efectivo / fondeo_total` | % | Mensual | Columnas 10 y 14 | Modelo de ROE, robustez | 1 718 | 5.954 a 121.131 |
-| 19 | `tamano` | `ln(fondeo_total)` | Logaritmo natural | Mensual | Columna 14 | Modelo de ROE, robustez | 1 718 | 12.198 a 18.890 |
-| 20 | `ln_depositos` | `ln(1 + depositos)` | Logaritmo natural | Mensual | Columna 7 | Modelo principal (H1) | 1 718 | 11.911 a 18.785 |
-| 21 | `ln_adeudados` | `ln(1 + adeudados)` | Logaritmo natural | Mensual | Columna 8 | Modelo principal (H2) | 1 718 | 0 a 16.319 |
-| 22 | `ln_deuda_subordinada` | `ln(1 + deuda_subordinada)` | Logaritmo natural | Mensual | Columna 9 | Modelo principal (H3) | 1 718 | 0 a 16.112 |
-| 23 | `ln_patrimonio_efectivo` | `ln(1 + patrimonio_efectivo)` | Logaritmo natural | Mensual | Columna 10 | Modelo principal (H4) | 1 718 | 10.485 a 17.301 |
-| 24 | `tipmn_ma12` | Promedio de la TIPMN de los últimos 12 meses (incluido el mes actual) | % anual | Mensual | Serie BCRP PN07816NM completa | Modelo principal (H5) y modelo de ROE | 1 553 | 0.867 a 3.685 |
-| 25 | `tipmex_ma12` | Promedio de la TIPMEX de los últimos 12 meses (incluido el mes actual) | % anual | Mensual | Serie BCRP PN07836NM completa | Modelo principal (control) | 1 553 | 0.223 a 1.957 |
+| 15 | `part_depositos` | `100 × depositos / fondeo_total` | % | Mensual | Columnas 7 y 14 | Tablas 1-2; Figura 1 | 1 718 | 49.585 a 100 |
+| 16 | `part_adeudados` | `100 × adeudados / fondeo_total` | % | Mensual | Columnas 8 y 14 | Tablas 1-2; Figura 1; robustez (Tabla 7) | 1 718 | 0 a 30.632 |
+| 17 | `part_subordinada` | `100 × deuda_subordinada / fondeo_total` | % | Mensual | Columnas 9 y 14 | Tablas 1-2; ROE (Tabla 9); robustez (Tabla 7) | 1 718 | 0 a 20.528 |
+| 18 | `capitalizacion` | `100 × patrimonio_efectivo / fondeo_total` | % | Mensual | Columnas 10 y 14 | Tablas 1-2; ROE (Tabla 9); robustez (Tabla 7) | 1 718 | 5.954 a 121.131 |
+| 19 | `tamano` | `ln(fondeo_total)` | Logaritmo natural | Mensual | Columna 14 | ROE (Tabla 9); robustez (Tabla 7) | 1 718 | 12.198 a 18.890 |
+| 20 | `ln_depositos` | `ln(1 + depositos)` | Logaritmo natural | Mensual | Columna 7 | Modelo principal (Tablas 5 y 10); magnitud (Tabla 8) | 1 718 | 11.911 a 18.785 |
+| 21 | `ln_adeudados` | `ln(1 + adeudados)` | Logaritmo natural | Mensual | Columna 8 | Modelo principal (Tablas 5 y 10); robustez (Tabla 7) | 1 718 | 0 a 16.319 |
+| 22 | `ln_deuda_subordinada` | `ln(1 + deuda_subordinada)` | Logaritmo natural | Mensual | Columna 9 | Modelo principal (Tablas 5 y 10); magnitud (Tabla 8) | 1 718 | 0 a 16.112 |
+| 23 | `ln_patrimonio_efectivo` | `ln(1 + patrimonio_efectivo)` | Logaritmo natural | Mensual | Columna 10 | Modelo principal (Tablas 5 y 10); magnitud (Tabla 8) | 1 718 | 10.485 a 17.301 |
+| 24 | `tipmn_ma12` | Promedio de la TIPMN de los últimos 12 meses (incluido el mes actual) | % anual | Mensual | Serie BCRP PN07816NM completa | Modelo principal (Tablas 5 y 10); ROE (Tabla 9) | 1 553 | 0.867 a 3.685 |
+| 25 | `tipmex_ma12` | Promedio de la TIPMEX de los últimos 12 meses (incluido el mes actual) | % anual | Mensual | Serie BCRP PN07836NM completa | Modelo principal (Tabla 5); robustez (Tabla 7) | 1 553 | 0.223 a 1.957 |
 
 ## 4. Notas
 
@@ -64,6 +64,16 @@ Todas se calculan en `03_limpieza_datos.py` con los valores originales de la mis
 - **ROE vacío.** Faltan 34 valores de ROE, todos de Bank of China, porque el indicador no aparece para ese banco en el reporte B-2401 de esos meses.
 - **Participaciones.** `part_depositos + part_adeudados + part_subordinada = 100` en cada fila; el script lo comprueba y se detiene si no se cumple.
 - **Muestra de estimación.** El script 04 deja fuera a los bancos con menos de 24 meses (solo Compartamos, con 1 mes), así que trabaja con 1 717 filas de 18 bancos. En el panel anual exige al menos 4 años por banco.
+
+
+## 4.1. Precauciones de interpretación de variables
+
+- Las primeras 13 columnas no son todas observaciones descargadas directamente: `banco_id` es una identificación armonizada, `fecha` es el periodo normalizado, `anio` y `mes` se derivan de la fecha, y `costo_fondeo` es un indicador construido con datos de la SBS.
+- `depositos` se construye como agregado de cuentas SBS; no es una serie publicada bajo ese mismo nombre por el BCRP.
+- `capitalizacion` es una razón propia del estudio (patrimonio efectivo dividido por el fondeo definido para el proyecto), no el ratio de capital global regulatorio publicado por la SBS. Puede superar 100 % sin implicar automaticamente un error contable.
+- Las tasas `tipmn_bcrp` y `tipmex_bcrp` son mensuales y comunes a todos los bancos en un mes; no representan tasas contratadas individualmente por cada entidad.
+- Los valores extremos de ROE, incluido el mínimo registrado, deben contrastarse con el reporte oficial y analizarse con cautela al interpretar H6.
+- En los reportes SBS, determinados guiones pueden significar saldo cero. El script 03 aplica ese tratamiento solo bajo las condiciones documentadas; no equivale a imputar libremente una cifra.
 
 ## 5. Fuentes
 

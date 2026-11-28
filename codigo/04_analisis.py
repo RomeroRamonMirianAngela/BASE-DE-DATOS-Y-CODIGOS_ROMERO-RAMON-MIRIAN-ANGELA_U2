@@ -2,10 +2,12 @@
 # Codigo de matricula: 2024200523C
 # Tema 60: Estructura de financiamiento y costo de capital en el sistema bancario peruano
 # Fecha de extraccion: 2026-11-26 (fecha historica; ejecuciones en log_ejecucion.txt)
+
+#Ojo: Fecha de corrección: 2026-11-28 (Se estan corrigiendo algunas tablas)
 """Finanzas I - Unidad II | 04: analisis econometrico SBS + BCRP.
 
 Lee SOLO datos_procesados/datos_procesados_2024200523C.csv, generado por
-03_limpieza_datos.py (13 columnas originales + 12 variables calculadas).
+03_limpieza_datos.py (13 columnas base + 12 variables derivadas).
 No modifica datos. Todas las salidas van al articulo:
 
   Tablas (.csv y .tex)
@@ -46,6 +48,8 @@ el articulo, segun APA 7.
 
 from __future__ import annotations
 
+import argparse
+import hashlib
 import math
 import warnings
 from datetime import datetime
@@ -73,8 +77,9 @@ FECHA_INICIO = "2017-01-01"
 FECHA_CORTE = "2025-12-31"
 RAIZ = Path(__file__).resolve().parent.parent
 DATOS = RAIZ / "datos_procesados" / f"datos_procesados_{CODIGO_MATRICULA}.csv"
-SALIDAS = RAIZ / "salidas"
+SALIDAS = RAIZ / "salidas_revision"  # Por seguridad, no sobrescribe salidas/
 LOG = RAIZ / "log_ejecucion.txt"
+SHA256_OFICIAL = "7b3c188a51051d43782c146589e61611fdc773f4be9b9302849eea824800513b"
 
 MIN_MESES = 24          # meses minimos por banco en el panel mensual
 MIN_ANIOS = 4           # anos minimos por banco en el panel anual
@@ -411,13 +416,11 @@ def seleccion_modelo(res: dict) -> pd.DataFrame:
 def robustez(df: pd.DataFrame, res: dict) -> dict:
     a = res["anual"]
     salida = {"Base": res["m3"]}
-    salida["Sin 2020-2021"] = ajustar_pd(a, X)
-    d = salida["Sin 2020-2021"]["datos"]
-    sub = d[~d["anio"].isin([2020, 2021])]
-    fd = smf.ols(f"d_{Y} ~ " + " + ".join("d_" + c for c in X), data=sub).fit()
-    ee, p, gl = errores_cluster(fd, sub["banco_id"])
-    salida["Sin 2020-2021"] = dict(modelo=fd, datos=sub, xs=["d_" + c for c in X], base=X,
-                                   ee=ee, p=p, gl=gl, r2=fd.rsquared)
+    # Excluir la pandemia ANTES de diferenciar evita que d_2022 use 2021.
+    # diferenciar() solo conserva cambios entre diciembres CONSECUTIVOS,
+    # por lo que tampoco compara 2019 con 2022 ni inventa transiciones.
+    a_sin_pandemia = a[~a["anio"].isin([2020, 2021])].copy()
+    salida["Sin 2020-2021"] = ajustar_pd(a_sin_pandemia, X)
     salida["Sin 4 bancos grandes"] = ajustar_pd(a[~a["banco_id"].isin(BANCOS_GRANDES)], X)
     salida["Solo TIPMN"] = ajustar_pd(a, X_FONDEO + ["tipmn_ma12"])
     a_est = panel_anual(df, [Y] + X_ESTRUCTURA)
@@ -533,12 +536,15 @@ def tabla_modelos(res: dict) -> None:
 
 def tabla_pruebas(res: dict) -> None:
     t = pd.DataFrame({MODELOS[k]: res[k]["prueba"] for k in ("m1", "m2", "m3")}).round(3).astype(object)
-    t.loc["¿Pasa todas las pruebas?"] = ["Sí" if pasa_todo(res[k]["prueba"]) else "No" for k in ("m1", "m2", "m3")]
+    t.loc["¿Cumple todos los criterios orientativos?"] = [
+        "Sí" if pasa_todo(res[k]["prueba"]) else "No" for k in ("m1", "m2", "m3")
+    ]
     t.index.name = "Prueba"
     guardar_tabla(t, "tabla6_pruebas_diagnostico", "Pruebas econométricas de los modelos del costo de fondeo",
                   "VIF: multicolinealidad (problema si es mayor que 5). Breusch-Pagan: H0 homocedasticidad. "
                   "AR(1): H0 residuos sin autocorrelación (rho = 0). CD de Pesaran: H0 sin dependencia entre "
-                  "bancos. Jarque-Bera: H0 normalidad. Se acepta cada prueba con p > 0.05. " + FUENTE)
+                  "bancos. Jarque-Bera: H0 normalidad. Un p >= 0.05 indica que NO se rechaza H0, "
+                   "no que se haya demostrado la ausencia del problema. " + FUENTE)
 
 
 def tabla_robustez(rob: dict) -> None:
@@ -563,7 +569,8 @@ def tabla_robustez(rob: dict) -> None:
     t.index.name = "Variable"
     guardar_tabla(t, "tabla7_robustez", "Robustez del modelo principal en primeras diferencias",
                   "Todas las columnas son paneles anuales en primeras diferencias con errores agrupados por "
-                  "banco. Sin 2020-2021 excluye los cambios de los años de la pandemia. Sin 4 bancos grandes "
+                  "banco. Sin 2020-2021 excluye dichos años antes de diferenciar y "
+                   "solo compara diciembres consecutivos. Sin 4 bancos grandes "
                   f"excluye a {', '.join(BANCOS_GRANDES)}. Estructura (%) reemplaza los montos por "
                   "participaciones, capitalización y tamaño. *** p<0.01, ** p<0.05, * p<0.10. " + FUENTE)
 
@@ -973,9 +980,31 @@ def figura_residuos(res: dict) -> None:
 
 # ------------------------------------------------------------------ principal
 def main() -> None:
+    global DATOS, SALIDAS
+    parser = argparse.ArgumentParser(
+        description="Finanzas I Unidad II: analisis bancario con resultados aislados"
+    )
+    parser.add_argument("--datos", type=Path, default=DATOS,
+                        help="CSV oficial (por defecto datos_procesados/datos_procesados_<codigo>.csv)")
+    parser.add_argument("--salidas-dir", type=Path, default=SALIDAS,
+                        help="Directorio de salida; por defecto salidas_revision/ para proteger el dashboard")
+    parser.add_argument("--verificar-sha", action="store_true",
+                        help="Exige el SHA-256 de la base oficial documentada")
+    parser.add_argument("--sobrescribir-salidas", action="store_true",
+                        help="Permite escribir en salidas/ solo cuando se haya aprobado la revision")
+    args = parser.parse_args()
+    DATOS = args.datos.expanduser().resolve()
+    SALIDAS = args.salidas_dir.expanduser().resolve()
+    if SALIDAS == (RAIZ / "salidas").resolve() and not args.sobrescribir_salidas:
+        parser.error("Proteccion: salidas/ original no se sobrescribe sin --sobrescribir-salidas")
+    if not DATOS.is_file():
+        parser.error(f"No se encontro el CSV: {DATOS}")
+    huella = hashlib.sha256(DATOS.read_bytes()).hexdigest()
+    if args.verificar_sha and huella != SHA256_OFICIAL:
+        parser.error("SHA-256 distinto de la base oficial documentada: " + huella)
     SALIDAS.mkdir(parents=True, exist_ok=True)
     estilo()
-    avisar("INICIO | 04_analisis.py")
+    avisar(f"INICIO | 04_analisis.py | sha256_entrada={huella} | salidas={SALIDAS}")
     df = cargar_base()
     res = estimar_costo(df)
     sel = seleccion_modelo(res)
@@ -1006,7 +1035,7 @@ def main() -> None:
     print("\n=== RESUMEN ===")
     print(sel[["Valor p", "Conclusión"]].to_string())
     print(hip[["Coeficiente", "Valor p", "Se mantiene en robustez", "Decisión"]].to_string())
-    avisar("FIN | 10 tablas y 9 figuras en salidas/")
+    avisar(f"FIN | 10 tablas y 9 figuras en {SALIDAS}/")
 
 
 if __name__ == "__main__":

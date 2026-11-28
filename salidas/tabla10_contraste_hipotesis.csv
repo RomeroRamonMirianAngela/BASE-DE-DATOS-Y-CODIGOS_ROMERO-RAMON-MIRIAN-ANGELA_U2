@@ -1,6 +1,6 @@
 ﻿Hipótesis,Enunciado (H1),Signo esperado,Coeficiente,Valor p,Modelo,Se mantiene en robustez,Decisión
 H1,Más depósitos se asocian con menor costo de fondeo,-,-0.0417,0.8457,(3) Anual PD,3 de 3,No se rechaza H0
-H2,Más adeudados se asocian con mayor costo de fondeo,+,0.0592,0.0002,(3) Anual PD,3 de 3,Se rechaza H0: se acepta H1
+H2,Más adeudados se asocian con mayor costo de fondeo,+,0.0592,0.0002,(3) Anual PD,2 de 3,Se rechaza H0: se acepta H1
 H3,Más deuda subordinada se asocia con mayor costo de fondeo,+,-0.0685,0.1173,(3) Anual PD,2 de 3,No se rechaza H0
 H4,Más patrimonio efectivo se asocia con menor costo de fondeo,-,-0.3445,0.34,(3) Anual PD,3 de 3,No se rechaza H0
 H5,Una TIPMN más alta se asocia con mayor costo de fondeo,+,0.736,0.0002,(3) Anual PD,4 de 4,Se rechaza H0: se acepta H1

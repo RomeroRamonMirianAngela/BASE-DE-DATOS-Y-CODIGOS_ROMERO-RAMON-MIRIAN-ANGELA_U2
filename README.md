@@ -1,143 +1,222 @@
 # Estructura de financiamiento, costo de fondeo y rentabilidad de la banca peruana, 2017-2025
 
-**Finanzas I (055D) · Unidad II · Tema N.º 60 · Periodo 2026-II**
-**Universidad Nacional del Centro del Perú, Facultad de Economía**
+**Finanzas I (055D) | Unidad II | Tema N.º 60 | Periodo 2026-II**  
+**Universidad Nacional del Centro del Perú | Facultad de Economía**
 
-| Dato | Detalle |
+| Campo | Detalle |
 |---|---|
 | Autora | Mirian Angela Romero Ramón |
 | Código de matrícula | `2024200523C` |
-| Tema | N.º 60: Estructura de financiamiento y costo de capital en el sistema bancario peruano |
+| Tema | Estructura de financiamiento y costo de capital en el sistema bancario peruano |
 | Docente | Dr. Ciro Iván Machacuay Meza |
 | Periodo de estudio | Enero de 2017 a diciembre de 2025 (108 meses) |
-| Fecha de corte | `FECHA_CORTE = 2025-12-31` (igual en los cuatro scripts) |
-| Fecha de extracción | 26 de noviembre de 2026 (detalle en `log_ejecucion.txt`) |
+| Parámetros fijos | `FECHA_INICIO = 2017-01-01`; `FECHA_CORTE = 2025-12-31` |
+| Ventana auxiliar de la SBS | Enero-diciembre de 2016, solo para el costo móvil de 12 meses |
+| Fecha de extracción documentada | 26 de noviembre de 2026; consultar `log_ejecucion.txt` |
 | Repositorio | https://github.com/RomeroRamonMirianAngela/BASE-DE-DATOS-Y-CODIGOS_ROMERO-RAMON-MIRIAN-ANGELA_U2 |
 
-## 1. De qué trata
+## 1. Objetivo y alcance
 
-El proyecto arma un panel banco-mes de la banca múltiple peruana con datos públicos de la SBS y del BCRP, y lo usa para responder una pregunta: ¿cambia el costo de fondeo de un banco cuando cambian los montos de sus fuentes de financiamiento (depósitos, adeudados, deuda subordinada y patrimonio efectivo), una vez que se toma en cuenta la tasa pasiva del mercado? Como segundo paso, mide cómo se relaciona ese costo con la rentabilidad sobre el patrimonio (ROE).
+Se construye un panel banco-mes de entidades de banca múltiple del Perú a partir de los reportes públicos de la SBS y las series BCRPData. El análisis examina la asociación entre los montos de las fuentes de financiamiento (depósitos, adeudados, deuda subordinada y patrimonio efectivo), las tasas pasivas de mercado y el costo de fondeo. Como resultado complementario se estudia la asociación entre ese costo y el ROE.
 
-El diseño es observacional, así que los coeficientes se leen como asociaciones y no como efectos causales.
+Se trata de un diseño observacional. Los coeficientes se interpretan como **asociaciones**, no como efectos causales. El costo de fondeo es un indicador contable construido para el estudio, no el WACC.
 
-## 2. Fuentes y vías de extracción
+## 2. Fuentes oficiales y vías de extracción
 
-El proyecto usa las dos vías que pide la consigna. Ninguna necesita clave de acceso.
-
-| Vía | Institución | Qué se descarga | Endpoint |
+| Vía | Institución | Datos | Página o endpoint |
 |---|---|---|---|
-| 1. API REST | BCRP (BCRPData) | `PN07816NM`: tasa pasiva promedio en moneda nacional (TIPMN) | `https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07816NM/csv/2017-1/2025-12/esp` |
-| 1. API REST | BCRP (BCRPData) | `PN07836NM`: tasa pasiva promedio en moneda extranjera (TIPMEX) | `https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07836NM/csv/2017-1/2025-12/esp` |
-| 2. Scraping y descarga programática | SBS | Reportes mensuales de banca múltiple B-2201, B-2310, B-2342, B-2370, B-2390, B-2401 y B-2402 (840 archivos, 2016-2025) | Página: `https://www.sbs.gob.pe/app/stats_net/stats/EstadisticaSistemaFinancieroResultados.aspx?c={reporte}` · Archivo: `https://intranet2.sbs.gob.pe/estadistica/financiera/{AAAA}/{Mes}/{reporte}-{mm}{AAAA}.XLS` |
+| 1. API REST | BCRP | `PN07816NM` (TIPMN, moneda nacional) | https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07816NM/csv/2017-1/2025-12/esp |
+| 1. API REST | BCRP | `PN07836NM` (TIPMEX, moneda extranjera) | https://estadisticas.bcrp.gob.pe/estadisticas/series/api/PN07836NM/csv/2017-1/2025-12/esp |
+| 2. Scraping y descarga programática | SBS | Reportes mensuales B-2201, B-2310, B-2342, B-2370, B-2390, B-2401 y B-2402 | https://www.sbs.gob.pe/app/stats_net/stats/EstadisticaSistemaFinancieroResultados.aspx |
 
-Los meses de 2016 se descargan solo para poder calcular el costo de fondeo móvil de 2017. No entran como observaciones.
+El script 01 descarga los dos CSV originales de la API sin alterar sus bytes. El script 02 identifica enlaces Excel oficiales y descarga los XLS/XLSX de la SBS, respetando una pausa mínima y verificando el acceso permitido. Se planifican 7 reportes por 120 meses (2016-2025), es decir, **840 reportes SBS esperados**, más **2 CSV BCRP**. El número realmente disponible debe comprobarse en el inventario de archivos y en el log; los archivos `_demo` deben distinguirse de los originales completos.
 
-## 3. Estructura de la carpeta
+La fecha normalizada permite unir la serie BCRP mensual con los registros bancarios SBS. Ambas fuentes intervienen en resultados del artículo y en las figuras de costo de fondeo y tasas pasivas.
+
+## 3. Estructura de la carpeta N.º 3
 
 ```text
-BASE DE DATOS Y CÓDIGOS_ROMERO RAMON MIRIAN ANGELA_U2/
-├── codigo/
-│   ├── 01_extraccion_api.py      # vía 1: API de BCRPData
-│   ├── 02_scraping_web.py        # vía 2: scraping y descarga de la SBS
-│   ├── 03_limpieza_datos.py      # une, limpia y calcula las variables del modelo
-│   └── 04_analisis.py            # 10 tablas y 9 figuras del artículo
-├── datos_crudos/                 # archivos originales, sin editar
-├── datos_procesados/
-│   ├── datos_procesados_2024200523C.csv   # base oficial lista para el análisis
-│   └── (base maestra, incidencias y auditorías que deja el 03)
-├── salidas/                      # solo las 10 tablas y 9 figuras del artículo
-├── diccionario_variables.md
-├── requirements.txt
-├── log_ejecucion.txt
-└── README.md
+BASE-DE-DATOS-Y-CODIGOS_ROMERO-RAMON-MIRIAN-ANGELA_U2/
+|-- codigo/
+|   |-- 01_extraccion_api.py
+|   |-- 02_scraping_web.py
+|   |-- 03_limpieza_datos.py
+|   `-- 04_analisis.py
+|-- datos_crudos/                 # archivos oficiales originales; XLS, XLSX y CSV
+|-- datos_procesados/
+|   `-- datos_procesados_2024200523C.csv
+|-- salidas/                      # tablas CSV/TEX y figuras PNG/PDF
+|-- README.md
+|-- diccionario_variables.md
+|-- incidencias_fuente.md
+|-- requirements.txt
+|-- .env.example
+|-- .gitignore
+`-- log_ejecucion.txt
 ```
 
-## 4. Cómo replicar
+El proyecto conserva los archivos descargados tal como se obtuvieron de las fuentes. Los Excel SBS no deben sustituirse por un CSV presentado como si hubiera sido descargado sin transformación. La consigna menciona literalmente `datos_crudos_2024200523C.csv`; esta convención requiere una conciliacion formal con la presencia de originales XLS/XLSX. Si se crea un CSV consolidado auxiliar, debe declararse expresamente como **derivado**, conservando por separado los originales.
 
-1. Instalar Python 3.14 y las librerías:
-   ```bash
-   pip install -r requirements.txt
-   ```
-2. Correr los scripts en este orden, desde la carpeta del proyecto:
-   ```bash
-   python codigo/01_extraccion_api.py --modo completo
-   python codigo/02_scraping_web.py --modo completo
-   python codigo/03_limpieza_datos.py
-   python codigo/04_analisis.py
-   ```
-   Sin `--modo completo`, los scripts 01 y 02 corren en modo de demostración y bajan solo un tramo corto del periodo. La descarga completa de la SBS toma unos 20 minutos por la pausa entre consultas.
-3. Comprobar la huella de la base oficial (debe coincidir con la de la sección 6):
-   ```bash
-   certutil -hashfile datos_procesados\datos_procesados_2024200523C.csv SHA256   # Windows
-   sha256sum datos_procesados/datos_procesados_2024200523C.csv                   # Linux o macOS
-   ```
+## 4. Instalación y ejecución
 
-Cada script escribe en `log_ejecucion.txt` la fecha, la hora, la URL consultada y el código HTTP de cada descarga.
+### 4.1. Crear el entorno
 
-## 5. Qué hace cada script
+Se documenta Python 3.14; las versiones exactas de los paquetes deben tomarse directamente de `requirements.txt` y verificarse en la laptop de reproducción.
 
-| Script | Entrada | Proceso | Salida |
-|---|---|---|---|
-| `01_extraccion_api.py` | Códigos de serie y fechas | Consulta la API de BCRPData y verifica que lleguen los meses de cada serie | 2 CSV originales en `datos_crudos/` |
-| `02_scraping_web.py` | Reportes y meses | Revisa `robots.txt`, lee las páginas de la SBS y descarga los Excel mensuales con una pausa entre consultas | 840 Excel originales en `datos_crudos/` |
-| `03_limpieza_datos.py` | `datos_crudos/` | Homologa los nombres de los bancos, calcula el costo de fondeo, revisa la cobertura, registra incidencias y agrega las 12 variables del modelo | Base oficial de 25 columnas, base maestra, incidencias y auditorías en `datos_procesados/` |
-| `04_analisis.py` | Solo la base oficial | Arma los paneles mensual y anual, aplica las pruebas de selección y diagnóstico, estima los modelos y la robustez | 10 tablas (CSV) y 9 figuras (PNG) en `salidas/` |
+```bash
+python -m venv .venv
+```
 
-El script 04 no modifica la base: todas las variables que usa ya vienen calculadas desde el 03.
+Activación en Git Bash (Windows): `source .venv/Scripts/activate`  
+Activación en PowerShell (Windows): `.\.venv\Scripts\Activate.ps1`  
+Activación en Linux/macOS: `source .venv/bin/activate`
 
-## 6. Base oficial
+```bash
+python -m pip install -r requirements.txt
+python -m pip check
+python -m compileall -q codigo
+```
 
-| Dato | Valor |
+La compilación valida la sintaxis; no demuestra por si sola la disponibilidad de fuentes ni la correcta estimación de los modelos.
+
+### 4.2. Descarga y reconstrucción completa
+
+Desde la raíz del proyecto:
+
+```bash
+python codigo/01_extraccion_api.py --modo completo
+python codigo/02_scraping_web.py --modo completo
+python codigo/03_limpieza_datos.py
+python codigo/04_analisis.py --verificar-sha
+```
+
+**Importante:** `01_extraccion_api.py` usa `completo` por defecto; `02_scraping_web.py` usa `demo` por defecto. Se indican explícitamente los modos completos para evitar ambigüedades.
+
+El modo demo (solo para explicar las vías de extracción) se invoca con:
+
+```bash
+python codigo/01_extraccion_api.py --modo demo
+python codigo/02_scraping_web.py --modo demo
+```
+
+No se recomienda repetir la extracción completa solamente para comprobar una correccion documental. Los datos oficiales pueden revisarse posteriormente y cambiar los contenidos descargados. Los originales ya almacenados no se sobrescriben silenciosamente si difieren.
+
+### 4.3. Repetir solamente el análisis
+
+Cuando el CSV procesado ya está disponible:
+
+```bash
+python codigo/04_analisis.py --verificar-sha
+```
+
+Este script lee la base procesada sin editarla. Comprueba su SHA-256 con `--verificar-sha` y, por seguridad, genera sus 10 tablas y 9 figuras en `salidas_revision/`, sin sobrescribir la carpeta publicada `salidas/`. Tambien agrega un registro al `log_ejecucion.txt`.
+
+Solo tras verificar los resultados y aprobar la actualizacion de todas las referencias del articulo y dashboard puede reemplazarse la carpeta original. Para regenerar directamente la carpeta oficial (con autorizacion), usar:
+
+```bash
+python codigo/04_analisis.py --verificar-sha --salidas-dir salidas --sobrescribir-salidas
+```
+
+**Cambio sustantivo:** la prueba de robustez "Sin 2020-2021" elimina estos anos *antes* de calcular diferencias consecutivas; utiliza 78 observaciones. La asociacion de adeudados (H2) permanece robusta en 2 de 3 especificaciones comparables, en lugar de 3 de 3. El estimador principal sigue usando 124 observaciones de 16 bancos.
+
+## 5. Funciones de los cuatro scripts
+
+| Script | Entrada | Salida |
+|---|---|---|
+| `01_extraccion_api.py` | Codigos de serie BCRP y período | Dos CSV crudos BCRP |
+| `02_scraping_web.py` | Paginas de SBS, reportes, meses | Excel XLS/XLSX crudos SBS |
+| `03_limpieza_datos.py` | Originales SBS+BCRP | Base oficial, base maestra, incidencias y auditorias |
+| `04_analisis.py` | Exclusivamente base oficial procesada | Diez tablas CSV y TEX; nueve figuras PNG y PDF |
+
+El diccionario distingue las **13 columnas base** (incluyen identificadores, variables extraidas e indicadores construidos) de **12 variables derivadas adicionales** para los modelos. No es correcto afirmar que las primeras 13 columnas sean todas descargadas sin transformación.
+
+## 6. Base procesada y huella SHA-256
+
+| Indicador declarado | Valor |
 |---|---|
 | Archivo | `datos_procesados/datos_procesados_2024200523C.csv` |
-| Filas | 1 718 (banco-mes) |
-| Columnas | 25: 13 originales y 12 calculadas para los modelos |
-| Bancos | 19 |
-| Meses | 108 (enero de 2017 a diciembre de 2025) |
-| SHA-256 | `7b3c188a51051d43782c146589e61611fdc773f4be9b9302849eea824800513b` |
+| Observaciones banco-mes | 1 718 |
+| Bancos en base oficial | 19 |
+| Meses en el período | 108 |
+| Columnas | 25 |
+| SHA-256 del archivo oficial | `7b3c188a51051d43782c146589e61611fdc773f4be9b9302849eea824800513b` |
 
-La definición de cada columna está en `diccionario_variables.md`.
+Las cifras corresponden a la version declarada en el diccionario. No deben confundirse con la muestra de estimación, que aplica criterios adicionales de seleccion.
 
-## 7. Modelos
+PowerShell:
 
-- **Modelo principal:** panel anual con el dato de diciembre de cada banco, estimado en primeras diferencias, con errores agrupados por banco. Usa el logaritmo de los cuatro montos y los promedios de 12 meses de la TIPMN y la TIPMEX. Tiene 124 observaciones de 16 bancos (2018-2025).
-- **Comparaciones:** panel mensual con efectos fijos por banco y errores de Driscoll-Kraay (12 rezagos), y panel anual con efectos fijos.
-- **Modelo de rentabilidad:** ROE de diciembre con efectos fijos por banco, en función del costo de fondeo, la participación de la deuda subordinada, la capitalización, el tamaño y la TIPMN de 12 meses.
-- **Pruebas:** F de efectos fijos, Breusch-Pagan LM, Mundlak, Wooldridge (efectos fijos frente a primeras diferencias), VIF, Breusch-Pagan, AR(1) de los residuos, CD de Pesaran y Jarque-Bera.
+```powershell
+(Get-FileHash "datos_procesados/datos_procesados_2024200523C.csv" -Algorithm SHA256).Hash
+```
 
-Se usa el dato anual porque el costo de fondeo es un promedio móvil de 12 meses: en datos mensuales cada valor repite once meses del anterior y los residuos quedan casi perfectamente autocorrelacionados.
+Git Bash, Linux o macOS:
 
-## 8. Salidas (todas aparecen en el artículo)
+```bash
+sha256sum datos_procesados/datos_procesados_2024200523C.csv
+```
 
-| Archivo | Contenido | En el artículo |
+El valor obtenido debe coincidir con el mostrado arriba. Un hash coincidente verifica identidad de bytes, pero no es prueba suficiente de validez económica.
+
+## 7. Modelos econométricos
+
+**Modelo principal:** panel anual con observaciones de diciembre en primeras diferencias y errores agrupados por banco. La muestra declarada comprende 124 observaciones de 16 bancos entre 2018 y 2025. Los regresores son los cambios en `ln(1+depositos)`, `ln(1+adeudados)`, `ln(1+deuda_subordinada)`, `ln(1+patrimonio_efectivo)` y en los promedios de 12 meses de TIPMN y TIPMEX.
+
+**Especificaciones de contraste:** panel mensual con efectos fijos de banco y errores Driscoll-Kraay (12 rezagos); panel anual en niveles con efectos fijos de banco.
+
+**Modelo complementario:** ROE anual en funcion del costo de fondeo, participacion de deuda subordinada, capitalización, tamano y promedio de TIPMN, con efectos fijos por banco.
+
+**Diagnósticos:** contrastes de seleccion de modelos, VIF, heterocedasticidad, dependencia serial y transversal, normalidad residual, y variantes de robustez. No rechazar una hipótesis nula no equivale a confirmar ausencia de problemas econométricos.
+
+El costo de fondeo utiliza una ventana móvil de doce meses, por lo cuál las observaciones mensuales presentan solapamiento. Usar diciembre como punto anual limita el solapamiento entre ventanas sucesivas.
+
+## 8. Tablas y figuras del análisis
+
+| Archivo base | Contenido | Tabla declarada en el artículo actualizado |
 |---|---|---|
-| `tabla1_descriptivos.csv` | Estadísticos descriptivos del panel banco-mes | Tabla 4 |
-| `tabla2_estructura_bancos.csv` | Estructura del fondeo, costo y ROE por banco | Tabla 5 |
-| `tabla3_construccion_muestra.csv` | Construcción de los paneles | Tabla 3 |
-| `tabla4_seleccion_modelo.csv` | Pruebas para elegir el estimador | Tabla 6 |
-| `tabla5_modelos_costo_fondeo.csv` | Tres estimaciones del costo de fondeo | Tabla 7 |
-| `tabla6_pruebas_diagnostico.csv` | Pruebas econométricas de los tres modelos | Tabla 9 |
-| `tabla7_robustez.csv` | Variantes del modelo principal | Tabla 10 |
-| `tabla8_efectos_economicos.csv` | Efecto de 1 D. E. y betas estandarizados | Tabla 11 |
-| `tabla9_modelo_roe.csv` | Costo de fondeo y ROE | Tabla 8 |
-| `tabla10_contraste_hipotesis.csv` | Decisión sobre H1 a H6 | Tabla 12 |
-| `figura1_composicion_fondeo.png` | Composición del fondeo: sistema y bancos | Figura 1 |
-| `figura2_costo_y_tasas.png` | Costo de fondeo y tasas pasivas del BCRP | Figura 2 |
-| `figura3_costo_por_banco.png` | Distribución del costo por banco | Figura 3 |
-| `figura4_mapa_calor_banco_anio.png` | Costo promedio por banco y año | Figura 4 |
-| `figura5_correlaciones.png` | Matriz de correlaciones | Figura 5 |
-| `figura6_regresion_parcial.png` | Regresión parcial del modelo principal | Figura 6 |
-| `figura7_comparacion_modelos.png` | Coeficientes e intervalos de los tres modelos | Figura 7 |
-| `figura8_costo_y_roe.png` | Costo de fondeo y ROE | Figura 8 |
-| `figura9_diagnostico_residuos.png` | Diagnóstico de los residuos | Figura 9 |
+| `tabla1_descriptivos` | Estadísticos descriptivos | 4 |
+| `tabla2_estructura_bancos` | Estructura del fondeo por banco | 5 |
+| `tabla3_construccion_muestra` | Seleccion de las muestras | 3 |
+| `tabla4_seleccion_modelo` | Seleccion de especificación | 6 |
+| `tabla5_modelos_costo_fondeo` | Tres modelos de costo | 7 |
+| `tabla6_pruebas_diagnostico` | Diagnósticos | 9 |
+| `tabla7_robustez` | Pruebas de robustez | 10 |
+| `tabla8_efectos_economicos` | Efectos economicos | 11 |
+| `tabla9_modelo_roe` | Rentabilidad | 8 |
+| `tabla10_contraste_hipotesis` | Hipotesis H1-H6 | 12 |
 
-## 9. Entorno
+Cada tabla se guarda en `.csv` y `.tex`.
 
-Python 3.14 con las versiones fijadas en `requirements.txt`: requests 2.34.2, pandas 3.1.1, numpy 2.5.5, beautifulsoup4 4.15.0, openpyxl 3.1.5, xlrd 2.0.2, lxml 6.1.3, matplotlib 3.11.2, statsmodels 0.15.0, scipy 1.18.1 y linearmodels 7.1.
+| Archivo base | Contenido |
+|---|---|
+| `figura1_composicion_fondeo` | Composicion del fondeo |
+| `figura2_costo_y_tasas` | Costo y tasas pasivas BCRP |
+| `figura3_costo_por_banco` | Distribucion bancaria |
+| `figura4_mapa_calor_banco_anio` | Matriz banco-anio |
+| `figura5_correlaciones` | Correlaciones |
+| `figura6_regresion_parcial` | Regresiones parciales |
+| `figura7_comparacion_modelos` | Comparacion de especificaciones |
+| `figura8_costo_y_roe` | Relacion de costo y ROE |
+| `figura9_diagnostico_residuos` | Diagnóstico residual |
 
-## 10. Advertencias
+Cada figura se guarda en `.png` y `.pdf`. La correspondencia con la numeracion del manuscrito debe comprobarse contra la version definitiva del artículo, antes de publicar correcciones de resultados.
 
-- El costo de fondeo es una medida contable (gastos de 12 meses entre saldos promedio de 12 meses), no un precio de mercado ni el WACC.
-- El patrimonio efectivo es el capital regulatorio de la SBS y no el patrimonio contable.
-- No se imputan datos: las celdas que la fuente no reporta quedan vacías.
-- No se usan claves de API ni se recogen datos personales; las fuentes publican información agregada por banco.
+## 9. Dependencias, trazabilidad y observaciones
+
+- `requirements.txt`: dependencia y version exacta para reproducir el entorno. No se anaden bibliotecas que no use el código.
+- `.env.example`: plantilla sin contrasenas ni tokens privados.
+- `log_ejecucion.txt`: evidencias de fechas, consultas HTTP y tareas de procesamiento, cuando los scripts se ejecutan.
+- `incidencias_fuente.md`: incidencias y limitaciones de la disponibilidad de fuente.
+- `diccionario_variables.md`: definicion, unidad, frecuencia, fuente y URL de cada variable.
+
+En el proceso de lectura, algunos guiones SBS se interpretan como cero bajo una regla documentada cuando corresponde; las celdas vacias no se imputan libremente. El ROE tiene valores faltantes y observaciones extremas que requieren cautela interpretativa.
+
+## 10. Advertencias y estado de validación
+
+1. El costo de fondeo es una medida contable basada en gastos y saldos, no el WACC ni una tasa contractual de cada banco.
+2. `patrimonio_efectivo` es capital regulatorio SBS; `capitalizacion = 100 * patrimonio_efectivo / fondeo_total` no equivale al ratio de capital global SBS.
+3. No se atribuyen efectos causales a los coeficientes observacionales.
+4. Una nueva descarga puede diferir de los archivos de referencia si las fuentes oficiales publican revisiones.
+5. La compatibilidad integral de Python, las dependencias y las cuatro etapas debe comprobarse en una copia limpia del proyecto.
+6. **Control documental pendiente:** un PDF antiguo del artículo disponible durante la revisión presenta 1 702 observaciones / 18 bancos y una especificación principal distinta. Es imprescindible identificar cuál es el PDF definitivo antes de declarar coherencia entre artículo, dashboard y repositorio.
+
+**Repositorio:** https://github.com/RomeroRamonMirianAngela/BASE-DE-DATOS-Y-CODIGOS_ROMERO-RAMON-MIRIAN-ANGELA_U2
