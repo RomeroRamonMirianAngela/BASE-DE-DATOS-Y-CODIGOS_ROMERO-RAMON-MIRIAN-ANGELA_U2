@@ -1,0 +1,7 @@
+﻿banco_id,variable,n_elegible,limite_inferior,limite_superior,n_inferior,n_superior,n_excluido_dominio,estado,modo
+TODOS,costo_fondeo,1718,0.129513170,6.955407126,18,18,0,WINSORIZADO,global
+TODOS,roe,1718,-92.659972304,33.774943049,18,18,0,WINSORIZADO,global
+TODOS,dep_ratio,1772,59.298359568,98.436651397,18,18,0,WINSORIZADO,global
+TODOS,ade_ratio,1772,0.000000000,21.900077266,0,18,0,WINSORIZADO,global
+TODOS,ds_ratio,1772,0.000000000,9.998701748,0,18,0,WINSORIZADO,global
+TODOS,pe_ratio,1772,8.040597035,50.998770896,18,18,0,WINSORIZADO,global

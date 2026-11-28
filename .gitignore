@@ -15,6 +15,8 @@ ENV/
 .env
 .env.*
 !.env.example
+*.key
+*.pem
 
 # 3. CACHE Y ARCHIVOS TEMPORALES DE PYTHON
 __pycache__/
@@ -24,17 +26,21 @@ __pycache__/
 .ruff_cache/
 .ipynb_checkpoints/
 
-# 4. DATOS ORIGINALES SBS Y BCRP
-datos_crudos/
+# 4. DATOS CRUDOS SBS Y BCRP
+# Se incluyen en GitHub para facilitar la reproducibilidad.
+# datos_crudos/
 
 # 5. BASES DE DATOS PROCESADAS
-datos_procesados/
+# Se incluye la base procesada y sus archivos de auditoria.
+# datos_procesados/
 
 # 6. RESULTADOS DEL ANALISIS ECONOMETRICO
-salidas/
+# Se incluyen tablas, figuras y resultados finales.
+# salidas/
 
 # 7. REGISTROS DE EJECUCION
-log_ejecucion.txt
+# Se incluye log_ejecucion.txt para documentar el proceso.
+# log_ejecucion.txt
 *.log
 
 # 8. ARCHIVOS TEMPORALES
@@ -48,6 +54,7 @@ log_ejecucion.txt
 # 9. CONFIGURACIONES LOCALES DEL EDITOR
 .vscode/
 .idea/
+.Rproj.user/
 
 # 10. ARCHIVOS DEL SISTEMA OPERATIVO
 .DS_Store

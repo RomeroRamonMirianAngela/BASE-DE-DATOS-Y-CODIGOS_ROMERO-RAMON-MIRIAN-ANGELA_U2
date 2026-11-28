@@ -1,0 +1,11 @@
+﻿Prueba,"(1) Mensual EF, DK12",(2) Anual EF,(3) Anual PD
+VIF máximo,4.177,3.623,2.936
+Breusch-Pagan (LM),321.397,30.354,5.431
+Breusch-Pagan p,0.0,0.0,0.49
+AR(1) residuos (rho),0.977,0.389,0.027
+AR(1) p,0.0,0.0,0.727
+CD de Pesaran,1.25,-0.367,-0.534
+CD p,0.211,0.714,0.594
+Jarque-Bera,12.305,3.767,5.295
+Jarque-Bera p,0.002,0.152,0.071
+¿Pasa todas las pruebas?,No,No,Sí

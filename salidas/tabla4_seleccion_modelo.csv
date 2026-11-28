@@ -1,0 +1,5 @@
+﻿Prueba,Hipótesis nula,Estadístico,Valor p,Conclusión
+F de efectos fijos,Los interceptos de todos los bancos son iguales (MCO agrupado basta),46.764,0.0,Se rechaza H0: hay diferencias propias de cada banco
+LM de Breusch-Pagan,La varianza del efecto banco es cero (MCO agrupado basta),289.269,0.0,Se rechaza H0: conviene un modelo de panel
+Mundlak (alternativa a Hausman),Efectos aleatorios son suficientes,8.838,0.0007,Se rechaza H0: se prefieren efectos fijos
+Wooldridge: EF frente a PD,Errores en niveles sin autocorrelación (rho de PD = -0.5),7.011,0.0,Se rechaza H0 (rho = 0.03): se prefieren primeras diferencias

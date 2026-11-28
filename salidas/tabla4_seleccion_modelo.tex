@@ -1,0 +1,16 @@
+\begin{table}
+\caption{Pruebas para elegir el estimador de panel}
+\label{tab:tabla4_seleccion_modelo}
+\begin{tabular}{llrrl}
+\toprule
+ & Hipótesis nula & Estadístico & Valor p & Conclusión \\
+Prueba &  &  &  &  \\
+\midrule
+F de efectos fijos & Los interceptos de todos los bancos son iguales (MCO agrupado basta) & 46.764 & 0.000 & Se rechaza H0: hay diferencias propias de cada banco \\
+LM de Breusch-Pagan & La varianza del efecto banco es cero (MCO agrupado basta) & 289.269 & 0.000 & Se rechaza H0: conviene un modelo de panel \\
+Mundlak (alternativa a Hausman) & Efectos aleatorios son suficientes & 8.838 & 0.001 & Se rechaza H0: se prefieren efectos fijos \\
+Wooldridge: EF frente a PD & Errores en niveles sin autocorrelación (rho de PD = -0.5) & 7.011 & 0.000 & Se rechaza H0 (rho = 0.03): se prefieren primeras diferencias \\
+\bottomrule
+\end{tabular}
+\par\footnotesize\textit{Nota.} Las tres primeras pruebas usan el panel anual en niveles (modelo 2). La prueba de Wooldridge usa los residuos del modelo en primeras diferencias (modelo 3). Fuente: elaboración propia con datos de la SBS (balances y reportes por banco) y del BCRP (BCRPData).
+\end{table}

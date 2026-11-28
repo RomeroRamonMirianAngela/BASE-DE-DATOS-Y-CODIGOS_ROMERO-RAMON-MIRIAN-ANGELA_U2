@@ -1,0 +1,10 @@
+﻿Variable,Coeficiente,Error estándar,Valor p,Sig.
+Costo de fondeo (%),-14.3719,6.5268,0.0449,**
+Participación de deuda subordinada (%),4.6936,2.9017,0.1281,
+Patrimonio efectivo / fondeo (%),2.4082,1.5165,0.1346,
+Tamaño: ln(fondeo total),54.1651,31.5295,0.1078,
+"TIPMN, promedio 12 meses (%)",22.6065,11.2575,0.0643,*
+Observaciones / bancos,135,15,,
+R² within,0.326,,,
+AR(1) p / VIF máximo,0.337,3.27,,
+Breusch-Pagan p / Jarque-Bera p,0.005,0.0,,

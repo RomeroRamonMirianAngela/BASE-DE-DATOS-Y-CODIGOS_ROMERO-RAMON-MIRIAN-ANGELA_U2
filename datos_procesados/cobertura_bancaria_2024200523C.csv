@@ -1,0 +1,21 @@
+﻿banco_id,banco_nombre,meses,meses_modelo_completo,cf_disponible,atipicos
+ALFIN,Banco Azteca Perú,108,108,108,31
+BANBIF,Banco Interamericano de Finanzas,108,108,108,2
+BANCOM,Banco de Comercio,108,108,108,0
+BANK_OF_CHINA,Bank of China*,65,52,52,13
+BBVA,Banco Continental,108,108,108,6
+BCI,Banco BCI Perú*,42,30,30,3
+BCP,Banco de Crédito con Sucursales en el  Exterior,108,108,108,17
+CENCOSUD,Banco Cencosud,26,26,26,3
+CITIBANK,Citibank,108,108,108,18
+COMPARTAMOS,Compartamos Banco*,12,1,1,0
+FALABELLA,Banco Falabella Perú,108,108,108,27
+GNB,Banco GNB,108,108,108,0
+ICBC,Banco ICBC,108,108,108,10
+INTERBANK,Interbank Perú con Sucursales en el  Exterior,108,108,108,0
+MIBANCO,Mibanco,108,108,108,9
+PICHINCHA,Banco Financiero,108,108,108,11
+RIPLEY,Banco Ripley,108,108,108,1
+SANTANDER,Banco Santander Perú,108,108,108,0
+SANTANDER_CONSUMER,Santander Consumer Bank*,7,0,0,0
+SCOTIABANK,Scotiabank Perú*,108,97,97,6

@@ -1,0 +1,20 @@
+﻿paso,observaciones,perdidas_en_paso
+Filas banco-mes del panel,1772,0.0
++ costo_fondeo disponible,1718,54.0
++ depositos disponible,1718,0.0
++ adeudados disponible,1718,0.0
++ deuda_subordinada disponible,1718,0.0
++ patrimonio_efectivo disponible,1718,0.0
++ tipmn_bcrp disponible,1718,0.0
++ ln_depositos disponible,1718,0.0
++ ln_adeudados disponible,1718,0.0
++ ln_deuda_subordinada disponible,1718,0.0
++ ln_patrimonio_efectivo disponible,1718,0.0
+[aislado] faltantes en costo_fondeo,54,
+[aislado] faltantes en depositos,0,
+[aislado] faltantes en adeudados,0,
+[aislado] faltantes en deuda_subordinada,0,
+[aislado] faltantes en patrimonio_efectivo,0,
+[aislado] faltantes en roe,54,
+[aislado] faltantes en tipmn_bcrp,0,
+[aislado] faltantes en tipmex_bcrp,0,

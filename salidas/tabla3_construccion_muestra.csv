@@ -1,0 +1,6 @@
+﻿Panel,Observaciones,Bancos,Periodos,Rango,Regla de selección
+Base banco-mes,1717,18,108,2017-01 a 2025-12,Bancos con al menos 24 meses completos
+"(1) Mensual EF, DK12",1552,18,97,2017-12 a 2025-12,"Además, TIPMN y TIPMEX de 12 meses disponibles"
+(2) Anual EF,140,16,9,2017 a 2025,Diciembre de cada año; bancos con al menos 4 años
+(3) Anual PD,124,16,8,2018 a 2025,Cambio entre dos diciembres consecutivos
+Modelo de ROE,135,15,9,2017 a 2025,Diciembre de cada año con ROE disponible
