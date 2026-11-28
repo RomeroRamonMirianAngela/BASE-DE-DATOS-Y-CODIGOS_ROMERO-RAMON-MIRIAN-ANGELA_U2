@@ -5051,3 +5051,34 @@ PermissionError: [Errno 13] Permission denied: 'C:\\Users\\Lenovo\\Documents\\BA
 2026-11-26 23:05:54 | ANALISIS | FIGURA | figura8_costo_y_roe
 2026-11-26 23:05:59 | ANALISIS | FIGURA | figura9_diagnostico_residuos
 2026-11-26 23:05:59 | ANALISIS | FIN | 10 tablas y 9 figuras en salidas/
+2026-11-28 12:39:44 | ANALISIS | INICIO | 04_analisis.py | sha256_entrada=7b3c188a51051d43782c146589e61611fdc773f4be9b9302849eea824800513b | salidas=C:\Users\Lenovo\Documents\ROMERO RAMÓN MIRIAN ANGELA UNIDAD II\BASE DE DATOS Y CÓDIGOS_ROMERO RAMON MIRIAN ANGELA_U2\salidas_revision
+2026-11-28 12:39:45 | ANALISIS | DATOS | filas=1717 | bancos=18 | meses=108
+2026-11-28 12:39:46 | ANALISIS | MODELO | (1) Mensual EF, DK12 | n=1552 | bancos=18
+2026-11-28 12:39:46 | ANALISIS | MODELO | (2) Anual EF | n=140 | bancos=16
+2026-11-28 12:39:46 | ANALISIS | MODELO | (3) Anual PD | n=124 | bancos=16
+2026-11-28 12:39:46 | ANALISIS | ROBUSTEZ | Base | n=124
+2026-11-28 12:39:46 | ANALISIS | ROBUSTEZ | Sin 2020-2021 | n=78
+2026-11-28 12:39:46 | ANALISIS | ROBUSTEZ | Sin 4 bancos grandes | n=92
+2026-11-28 12:39:46 | ANALISIS | ROBUSTEZ | Solo TIPMN | n=124
+2026-11-28 12:39:46 | ANALISIS | ROBUSTEZ | Estructura (%) | n=124
+2026-11-28 12:39:46 | ANALISIS | MODELO | ROE anual EF | n=135 | bancos=15
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla1_descriptivos | filas=14
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla2_estructura_bancos | filas=18
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla3_construccion_muestra | filas=5
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla4_seleccion_modelo | filas=4
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla5_modelos_costo_fondeo | filas=17
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla6_pruebas_diagnostico | filas=10
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla7_robustez | filas=23
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla8_efectos_economicos | filas=6
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla9_modelo_roe | filas=9
+2026-11-28 12:39:47 | ANALISIS | TABLA | tabla10_contraste_hipotesis | filas=6
+2026-11-28 12:39:52 | ANALISIS | FIGURA | figura1_composicion_fondeo
+2026-11-28 12:39:54 | ANALISIS | FIGURA | figura2_costo_y_tasas
+2026-11-28 12:39:56 | ANALISIS | FIGURA | figura3_costo_por_banco
+2026-11-28 12:40:00 | ANALISIS | FIGURA | figura4_mapa_calor_banco_anio
+2026-11-28 12:40:01 | ANALISIS | FIGURA | figura5_correlaciones
+2026-11-28 12:40:06 | ANALISIS | FIGURA | figura6_regresion_parcial
+2026-11-28 12:40:08 | ANALISIS | FIGURA | figura7_comparacion_modelos
+2026-11-28 12:40:11 | ANALISIS | FIGURA | figura8_costo_y_roe
+2026-11-28 12:40:15 | ANALISIS | FIGURA | figura9_diagnostico_residuos
+2026-11-28 12:40:15 | ANALISIS | FIN | 10 tablas y 9 figuras en C:\Users\Lenovo\Documents\ROMERO RAMÓN MIRIAN ANGELA UNIDAD II\BASE DE DATOS Y CÓDIGOS_ROMERO RAMON MIRIAN ANGELA_U2\salidas_revision/
